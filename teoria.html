@@ -2,12 +2,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Teoría de SQL</title>
   <style>
 
 span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
 div.columns{display: flex; gap: 1.5em;}
 div.column{flex: auto;}
 @media screen {
@@ -87,7 +93,27 @@ code span.st { color: #4e9a06; }
 code span.va { color: #000000; } 
 code span.vs { color: #4e9a06; } 
 code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } 
-</style>
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
   <style type="text/css">:root { --fondo: #edf1ed; --superficie: #ffffff; --superficie-2: #e3e9e4; --tinta: #1c2420; --suave: #56625b; --borde: #cfd8d1; --pizarra: #1f3b30; --pizarra-tinta: #eef3ee; --enlace: #1b6a4f; color-scheme: light; }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) { --fondo: #121715; --superficie: #1a201d; --superficie-2: #232b27; --tinta: #e5ebe7; --suave: #9eaba3; --borde: #33403a; --pizarra: #17291f; --pizarra-tinta: #e8efe9; --enlace: #84d0ac; color-scheme: dark; }
@@ -467,48 +493,127 @@ por la que se hace el <code>JOIN</code>.</p>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  nombre TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  telefono TEXT</span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h2 id="reglas">Las reglas de una tabla</h2>
+<p>Al crear una tabla se le pueden poner reglas. Si una fila no las
+cumple, la base de datos no la guarda y da un error que dice qué regla
+ha fallado. Así los datos llegan bien los apunte quien los apunte.</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> eventos (</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  nombre TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  fecha TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  personas <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (personas <span class="op">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  zona TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="st">&#39;salon&#39;</span>,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">UNIQUE</span> (fecha, zona)</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Qué impide</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOT NULL</code></td>
+<td>Que la casilla se quede vacía</td>
+<td><code>nombre TEXT NOT NULL</code></td>
+</tr>
+<tr>
+<td><code>UNIQUE</code></td>
+<td>Que un valor se repita. Con varias columnas, que se repita la
+combinación</td>
+<td><code>UNIQUE (fecha, zona)</code></td>
+</tr>
+<tr>
+<td><code>CHECK (condición)</code></td>
+<td>Que entre un valor que no cumple la condición. Se escribe como en un
+<code>WHERE</code></td>
+<td><code>CHECK (personas &gt; 0)</code></td>
+</tr>
+<tr>
+<td><code>DEFAULT valor</code></td>
+<td>Nada: es lo que se guarda cuando la columna no se menciona</td>
+<td><code>zona TEXT DEFAULT &#39;salon&#39;</code></td>
+</tr>
+<tr>
+<td><code>PRIMARY KEY</code></td>
+<td>Que el identificador de la fila falte o se repita</td>
+<td><code>id INTEGER PRIMARY KEY</code></td>
+</tr>
+</tbody>
+</table>
+<p>Cuatro cosas que no son evidentes:</p>
+<ul>
+<li><code>NOT NULL</code> no impide un texto vacío. <code>&#39;&#39;</code> es
+un texto de cero letras, no una casilla vacía, igual que 0 es un número.
+Para impedirlo hace falta <code>CHECK (nombre &lt;&gt; &#39;&#39;)</code>.</li>
+<li>Un <code>CHECK</code> no impide un <code>NULL</code>. La condición
+<code>NULL &gt; 0</code> no es ni verdadera ni falsa, y el
+<code>CHECK</code> solo rechaza lo que es falso. Si el dato es
+obligatorio, <code>NOT NULL</code> además del <code>CHECK</code>.</li>
+<li>Cualquier cuenta con un <code>NULL</code> da <code>NULL</code>:
+<code>total + propina</code> se queda vacío si la propina es
+<code>NULL</code>. Para que cuente como 0,
+<code>total + COALESCE(propina, 0)</code>.</li>
+<li><code>DEFAULT</code> solo actúa si la columna no se menciona en el
+<code>INSERT</code>. Si se escribe <code>NULL</code> a propósito, se
+guarda <code>NULL</code>.</li>
+</ul>
+<p>Sobre el tipo de cada columna: lo que tiene cifras pero no se suma
+(un teléfono, un código postal) se guarda como <code>TEXT</code>. Como
+número, el código postal 08001 se convierte en 8001. En SQLite, además,
+el tipo no es una regla: en una columna <code>INTEGER</code> se puede
+guardar un texto. Otras bases de datos lo rechazan.</p>
+<p><code>DROP TABLE IF EXISTS tabla;</code> borra la tabla si existe,
+con todas sus filas. Sirve para volver a crearla desde cero.</p>
 <h2 id="with">WITH: consultas por pasos</h2>
 <p><code>WITH nombre AS (consulta)</code> le pone nombre al resultado de
 una consulta para usarlo después como si fuera una tabla. Se pueden
 encadenar varios pasos separados por comas. Sirve para resumir cada
 tabla por separado antes de juntarlas, y para que una consulta larga se
 lea de arriba abajo.</p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> por_dia <span class="kw">AS</span> (</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> fecha, <span class="fu">SUM</span>(total) <span class="kw">AS</span> facturado</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> fecha</span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> fecha, facturado</span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> por_dia</span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> facturado <span class="op">&gt;</span> (<span class="kw">SELECT</span> <span class="fu">AVG</span>(facturado) <span class="kw">FROM</span> por_dia)</span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> facturado <span class="kw">DESC</span>;</span></code></pre></div>
-<div class="sourceCode" id="cb45"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> ventas <span class="kw">AS</span> (</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> camarero_id, <span class="fu">SUM</span>(total) <span class="kw">AS</span> vendido</span>
+<div class="sourceCode" id="cb45"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> por_dia <span class="kw">AS</span> (</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> fecha, <span class="fu">SUM</span>(total) <span class="kw">AS</span> facturado</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> camarero_id</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>),</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>anulado <span class="kw">AS</span> (</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> personal_id, <span class="fu">SUM</span>(importe) <span class="kw">AS</span> anulado</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> anulaciones</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> personal_id</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> p.nombre, v.vendido, a.anulado</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> personal <span class="kw">AS</span> p</span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> ventas <span class="kw">AS</span> v <span class="kw">ON</span> v.camarero_id <span class="op">=</span> p.<span class="kw">id</span></span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> anulado <span class="kw">AS</span> a <span class="kw">ON</span> a.personal_id <span class="op">=</span> p.<span class="kw">id</span></span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> v.vendido <span class="kw">DESC</span>;</span></code></pre></div>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> fecha</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> fecha, facturado</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> por_dia</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> facturado <span class="op">&gt;</span> (<span class="kw">SELECT</span> <span class="fu">AVG</span>(facturado) <span class="kw">FROM</span> por_dia)</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> facturado <span class="kw">DESC</span>;</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> ventas <span class="kw">AS</span> (</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> camarero_id, <span class="fu">SUM</span>(total) <span class="kw">AS</span> vendido</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> camarero_id</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>),</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>anulado <span class="kw">AS</span> (</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> personal_id, <span class="fu">SUM</span>(importe) <span class="kw">AS</span> anulado</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> anulaciones</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> personal_id</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> p.nombre, v.vendido, a.anulado</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> personal <span class="kw">AS</span> p</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> ventas <span class="kw">AS</span> v <span class="kw">ON</span> v.camarero_id <span class="op">=</span> p.<span class="kw">id</span></span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> anulado <span class="kw">AS</span> a <span class="kw">ON</span> a.personal_id <span class="op">=</span> p.<span class="kw">id</span></span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> v.vendido <span class="kw">DESC</span>;</span></code></pre></div>
 <h2 id="union-una-tabla-debajo-de-otra">UNION: una tabla debajo de
 otra</h2>
 <p>Apila los resultados de dos consultas, que tienen que sacar el mismo
 número de columnas. <code>UNION</code> quita las filas repetidas y
 <code>UNION ALL</code> las deja todas.</p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;incidencia&#39;</span> <span class="kw">AS</span> que, tipo <span class="kw">AS</span> detalle</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> incidencias</span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fecha <span class="op">=</span> <span class="st">&#39;2026-11-07&#39;</span></span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;anulación&#39;</span>, motivo</span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> anulaciones</span>
-<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fecha <span class="op">=</span> <span class="st">&#39;2026-11-07&#39;</span>;</span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;incidencia&#39;</span> <span class="kw">AS</span> que, tipo <span class="kw">AS</span> detalle</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> incidencias</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fecha <span class="op">=</span> <span class="st">&#39;2026-11-07&#39;</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;anulación&#39;</span>, motivo</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> anulaciones</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fecha <span class="op">=</span> <span class="st">&#39;2026-11-07&#39;</span>;</span></code></pre></div>
 <p>En pandas: <code>pd.concat([a, b])</code></p>
 <h2 id="ventanas">Funciones de ventana: rankings y acumulados</h2>
 <p>Hacen un cálculo sobre un grupo de filas sin juntarlas en una sola.
@@ -520,33 +625,59 @@ grupo. <code>RANK()</code> da el puesto (con empates),
 <code>LAG(...)</code> trae el valor de la fila anterior. Para filtrar
 por el puesto hace falta un <code>WITH</code>, porque el puesto se
 calcula después del <code>WHERE</code>.</p>
-<div class="sourceCode" id="cb47"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> ranking <span class="kw">AS</span> (</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> categoria, plato, precio,</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION</span> <span class="kw">BY</span> categoria <span class="kw">ORDER</span> <span class="kw">BY</span> precio <span class="kw">DESC</span>) <span class="kw">AS</span> puesto</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> carta</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> categoria, plato, precio</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ranking</span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> puesto <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div>
-<div class="sourceCode" id="cb48"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> por_dia <span class="kw">AS</span> (</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> fecha, <span class="fu">SUM</span>(total) <span class="kw">AS</span> facturado</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> fecha</span>
+<div class="sourceCode" id="cb48"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> ranking <span class="kw">AS</span> (</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> categoria, plato, precio,</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION</span> <span class="kw">BY</span> categoria <span class="kw">ORDER</span> <span class="kw">BY</span> precio <span class="kw">DESC</span>) <span class="kw">AS</span> puesto</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> carta</span>
 <span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> fecha, facturado,</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">SUM</span>(facturado) <span class="kw">OVER</span> (<span class="kw">ORDER</span> <span class="kw">BY</span> fecha) <span class="kw">AS</span> acumulado</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> por_dia;</span></code></pre></div>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> categoria, plato, precio</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ranking</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> puesto <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div>
 <div class="sourceCode" id="cb49"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> por_dia <span class="kw">AS</span> (</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> fecha, <span class="fu">SUM</span>(total) <span class="kw">AS</span> facturado</span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
 <span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> fecha</span>
 <span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> fecha, facturado,</span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  facturado <span class="op">-</span> <span class="fu">LAG</span>(facturado) <span class="kw">OVER</span> (<span class="kw">ORDER</span> <span class="kw">BY</span> fecha) <span class="kw">AS</span> diferencia</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">SUM</span>(facturado) <span class="kw">OVER</span> (<span class="kw">ORDER</span> <span class="kw">BY</span> fecha) <span class="kw">AS</span> acumulado</span>
 <span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> por_dia;</span></code></pre></div>
+<div class="sourceCode" id="cb50"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> por_dia <span class="kw">AS</span> (</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> fecha, <span class="fu">SUM</span>(total) <span class="kw">AS</span> facturado</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> comandas</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> fecha</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> fecha, facturado,</span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>  facturado <span class="op">-</span> <span class="fu">LAG</span>(facturado) <span class="kw">OVER</span> (<span class="kw">ORDER</span> <span class="kw">BY</span> fecha) <span class="kw">AS</span> diferencia</span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> por_dia;</span></code></pre></div>
 <p>En pandas:
 <code>df.groupby(&quot;categoria&quot;)[&quot;precio&quot;].rank(ascending=False, method=&quot;min&quot;), df[&quot;facturado&quot;].cumsum()</code>
 y <code>df[&quot;facturado&quot;].diff()</code></p>
+<h2 id="revisar">Revisar una consulta que no has escrito tú</h2>
+<p>Da igual que la haya escrito una IA, un compañero o tú hace seis
+meses. Que no dé error no quiere decir que el resultado esté bien. Antes
+de usar el número:</p>
+<ol type="1">
+<li><strong>¿Es para esta base de datos?</strong> <code>TOP</code>,
+<code>MONTH()</code> o <code>ILIKE</code> son de otras. En SQLite son
+<code>LIMIT</code>, <code>strftime</code> y <code>LIKE</code>.</li>
+<li><strong>¿Existen esas tablas y esas columnas?</strong> Compáralas
+con las de verdad, y mira qué significa cada una.</li>
+<li><strong>¿Los valores están escritos así?</strong>
+<code>SELECT DISTINCT columna FROM tabla;</code> enseña cómo están
+escritos de verdad: mayúsculas, tildes, formato de las fechas.</li>
+<li><strong>¿Cuántas filas tenían que salir?</strong> Piénsalo antes de
+ejecutar. Si esperabas una por persona y salen 966, algo se repite.</li>
+<li><strong>¿Cuadra con un número que ya conoces?</strong> El total del
+bar, lo de un día concreto, una cuenta hecha a mano con tres filas.</li>
+<li><strong>¿Qué está sumando o contando exactamente?</strong> Cambia el
+<code>SUM</code> o el <code>COUNT</code> por las columnas sueltas y mira
+las filas.</li>
+<li><strong>¿Cambia datos?</strong> Si lleva <code>UPDATE</code>,
+<code>DELETE</code> o <code>DROP</code>, primero un <code>SELECT</code>
+con el mismo <code>WHERE</code>.</li>
+</ol>
+<p>A una IA hay que decirle qué base de datos usas, qué columnas tiene
+cada tabla y cómo son dos o tres filas. Sin eso, se lo inventa.</p>
 <h2 id="errores-típicos">Errores típicos</h2>
 <table>
 <colgroup>
@@ -604,6 +735,23 @@ en el <code>HAVING</code></td>
 <td><code>TOP</code> da error</td>
 <td><code>TOP</code> es de SQL Server. En SQLite es <code>LIMIT</code>
 al final</td>
+</tr>
+<tr>
+<td><code>CHECK constraint failed</code></td>
+<td>La fila no cumple una regla de la tabla. Detrás viene cuál</td>
+</tr>
+<tr>
+<td><code>NOT NULL constraint failed</code></td>
+<td>Falta un dato obligatorio. Detrás viene la columna</td>
+</tr>
+<tr>
+<td><code>UNIQUE constraint failed</code></td>
+<td>Ya hay una fila con ese valor, y no se puede repetir</td>
+</tr>
+<tr>
+<td><code>table ... already exists</code></td>
+<td>La tabla ya está creada. <code>DROP TABLE IF EXISTS</code> antes del
+<code>CREATE TABLE</code></td>
 </tr>
 </tbody>
 </table>
@@ -750,6 +898,27 @@ BY</a></td>
 <td><code>CREATE TABLE tabla (id INTEGER PRIMARY KEY, nombre TEXT)</code></td>
 <td><a href="https://www.w3schools.com/sql/sql_create_table.asp">CREATE
 TABLE</a></td>
+</tr>
+<tr>
+<td>Que un dato no pueda faltar</td>
+<td><code>columna TEXT NOT NULL</code></td>
+<td><a href="https://www.w3schools.com/sql/sql_notnull.asp">NOT
+NULL</a></td>
+</tr>
+<tr>
+<td>Que un dato no se repita</td>
+<td><code>UNIQUE</code></td>
+<td><a href="https://www.w3schools.com/sql/sql_unique.asp">UNIQUE</a></td>
+</tr>
+<tr>
+<td>Que un dato cumpla una condición</td>
+<td><code>CHECK (precio &gt; 0)</code></td>
+<td><a href="https://www.w3schools.com/sql/sql_check.asp">CHECK</a></td>
+</tr>
+<tr>
+<td>Un valor por si no se dice nada</td>
+<td><code>DEFAULT &#39;salon&#39;</code></td>
+<td><a href="https://www.w3schools.com/sql/sql_default.asp">DEFAULT</a></td>
 </tr>
 <tr>
 <td>Hacer una consulta en varios pasos</td>
