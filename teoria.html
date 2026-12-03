@@ -348,6 +348,10 @@ ve en el resultado.</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> plato, <span class="fu">COALESCE</span>(alergenos, <span class="st">&#39;sin revisar&#39;</span>) <span class="kw">AS</span> alergenos</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> carta;</span></code></pre></div>
 <p>En pandas: <code>carta[&quot;alergenos&quot;].fillna(&quot;sin revisar&quot;)</code></p>
+<p>Cualquier cuenta con un <code>NULL</code> da <code>NULL</code>:
+<code>total + propina</code> se queda vacío si la propina es
+<code>NULL</code>. Para que cuente como 0,
+<code>total + COALESCE(propina, 0)</code>.</p>
 <h2 id="case-crear-categorías">CASE: crear categorías</h2>
 <p>El <code>if</code> de SQL. Se queda con el primer <code>WHEN</code>
 que se cumple; si no se cumple ninguno, el <code>ELSE</code>.</p>
@@ -543,24 +547,20 @@ combinación</td>
 </tr>
 <tr>
 <td><code>PRIMARY KEY</code></td>
-<td>Que el identificador de la fila falte o se repita</td>
+<td>Que dos filas tengan el mismo identificador</td>
 <td><code>id INTEGER PRIMARY KEY</code></td>
 </tr>
 </tbody>
 </table>
-<p>Cuatro cosas que no son evidentes:</p>
+<p>Tres cosas que no son evidentes:</p>
 <ul>
 <li><code>NOT NULL</code> no impide un texto vacío. <code>&#39;&#39;</code> es
 un texto de cero letras, no una casilla vacía, igual que 0 es un número.
-Para impedirlo hace falta <code>CHECK (nombre &lt;&gt; &#39;&#39;)</code>.</li>
+Para impedirlo hace falta <code>CHECK (nombre != &#39;&#39;)</code>.</li>
 <li>Un <code>CHECK</code> no impide un <code>NULL</code>. La condición
 <code>NULL &gt; 0</code> no es ni verdadera ni falsa, y el
 <code>CHECK</code> solo rechaza lo que es falso. Si el dato es
 obligatorio, <code>NOT NULL</code> además del <code>CHECK</code>.</li>
-<li>Cualquier cuenta con un <code>NULL</code> da <code>NULL</code>:
-<code>total + propina</code> se queda vacío si la propina es
-<code>NULL</code>. Para que cuente como 0,
-<code>total + COALESCE(propina, 0)</code>.</li>
 <li><code>DEFAULT</code> solo actúa si la columna no se menciona en el
 <code>INSERT</code>. Si se escribe <code>NULL</code> a propósito, se
 guarda <code>NULL</code>.</li>
@@ -653,13 +653,13 @@ calcula después del <code>WHERE</code>.</p>
 <code>df.groupby(&quot;categoria&quot;)[&quot;precio&quot;].rank(ascending=False, method=&quot;min&quot;), df[&quot;facturado&quot;].cumsum()</code>
 y <code>df[&quot;facturado&quot;].diff()</code></p>
 <h2 id="revisar">Revisar una consulta que no has escrito tú</h2>
-<p>Da igual que la haya escrito una IA, un compañero o tú hace seis
-meses. Que no dé error no quiere decir que el resultado esté bien. Antes
-de usar el número:</p>
+<p>Vale igual para la consulta de una IA que para la de un compañero.
+Una consulta puede ejecutarse sin error y dar un resultado equivocado.
+Antes de usar el número:</p>
 <ol type="1">
-<li><strong>¿Es para esta base de datos?</strong> <code>TOP</code>,
-<code>MONTH()</code> o <code>ILIKE</code> son de otras. En SQLite son
-<code>LIMIT</code>, <code>strftime</code> y <code>LIKE</code>.</li>
+<li><strong>¿Es para esta base de datos?</strong> <code>TOP</code> y
+<code>MONTH()</code> son de otras. En SQLite son <code>LIMIT</code> y
+<code>strftime</code>.</li>
 <li><strong>¿Existen esas tablas y esas columnas?</strong> Compáralas
 con las de verdad, y mira qué significa cada una.</li>
 <li><strong>¿Los valores están escritos así?</strong>
@@ -676,8 +676,8 @@ las filas.</li>
 <code>DELETE</code> o <code>DROP</code>, primero un <code>SELECT</code>
 con el mismo <code>WHERE</code>.</li>
 </ol>
-<p>A una IA hay que decirle qué base de datos usas, qué columnas tiene
-cada tabla y cómo son dos o tres filas. Sin eso, se lo inventa.</p>
+<p>Si se la pides a una IA, dile qué base de datos usas, qué columnas
+tiene cada tabla y cómo son dos o tres filas.</p>
 <h2 id="errores-típicos">Errores típicos</h2>
 <table>
 <colgroup>
